@@ -1,6 +1,6 @@
 # Incident Assistant
 
-A local, AI-assisted incident analysis tool. Paste an error or log excerpt and get a summary, possible causes and suggested checks.
+A local, AI-assisted incident analysis tool. Paste an error or log excerpt and watch a summary, possible causes and suggested checks stream in. You can stop generation at any time.
 
 The model runs on your machine through [Ollama](https://ollama.com), so no cloud AI provider or API key is needed.
 
@@ -10,8 +10,11 @@ The model runs on your machine through [Ollama](https://ollama.com), so no cloud
 
 ```text
 React (Vite) ──/api proxy──▶ Express ──/api/chat──▶ Ollama (llama3.2)
+             ◀──SSE events──         ◀──NDJSON────
       └──────────── shared Zod contracts ────────────┘
 ```
+
+Pressing Stop closes the request, and Express then cancels the Ollama request.
 
 ## Tech stack
 
@@ -72,10 +75,10 @@ If you change `PORT`, also update the proxy target in `apps/web/vite.config.ts`.
 
 Returns `{"status":"ok"}`. It does not check whether Ollama is available.
 
-### `POST /api/incidents/analyze`
+### `POST /api/incidents/stream-analyze`
 
 ```bash
-curl http://localhost:3001/api/incidents/analyze \
+curl -N http://localhost:3001/api/incidents/stream-analyze \
   -H 'Content-Type: application/json' \
   -d '{"serviceName":"payment-api","environment":"local","description":"connect ECONNREFUSED 127.0.0.1:5432"}'
 ```
@@ -86,14 +89,31 @@ curl http://localhost:3001/api/incidents/analyze \
 | `environment` | `local`, `development`, `staging` or `production` |
 | `description` | 10–2000 characters |
 
+Errors found before streaming starts are returned as JSON:
+
 | Status | Body |
 |---|---|
-| `200` | `{"analysis":"..."}` |
 | `400` | `{"error":"..."}` for invalid input |
 | `413` | `{"error":"Invalid request"}` for a body over 16 KB |
-| `502` | `{"error":"Could not get an answer from the model"}` |
 
-A model request times out after 120 seconds.
+Otherwise the response is `200` with `Content-Type: text/event-stream`. Each message is a `data: <json>` line followed by a blank line:
+
+```text
+data: {"type":"status","message":"Starting analysis..."}
+
+data: {"type":"delta","text":"**Summary**"}
+
+data: {"type":"done"}
+```
+
+| `type` | Field | Meaning |
+|---|---|---|
+| `status` | `message` | Analysis has started |
+| `delta` | `text` | Next piece of the answer |
+| `done` | none | Generation completed |
+| `error` | `error` | Generation failed after streaming started |
+
+Closing the connection cancels the model request. A model request times out after 120 seconds.
 
 ## Project structure
 
@@ -115,7 +135,6 @@ packages/
 
 This is a learning project for local use.
 
-- The answer appears only when generation finishes.
 - Model output is shown as plain text, so Markdown symbols are visible.
 - There is no authentication, rate limiting or concurrency control.
 - There are no automated tests.
@@ -125,7 +144,7 @@ Do not submit passwords, tokens or customer data, and do not expose the app to t
 ## Roadmap
 
 - [x] Incident form connected to a local model
-- [ ] Token streaming and a Stop button
+- [x] Token streaming and a Stop button
 - [ ] Follow-up questions, export and feedback
 - [ ] Runbook search with citations
 - [ ] Authentication, history, limits and observability
