@@ -1,0 +1,21 @@
+{
+  "name": "incident-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI incident response assistant (React, Express, Ollama)",
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev-api": "pnpm --filter api dev",
+    "dev-web": "pnpm --filter web dev",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "lint": "pnpm --filter web lint"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

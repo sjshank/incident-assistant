@@ -1,0 +1,19 @@
+{
+  "name": "@incident-assistant/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
