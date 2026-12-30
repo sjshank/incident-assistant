@@ -55,7 +55,20 @@ Run these from the repository root.
 | `pnpm dev-web` | Start only the web app |
 | `pnpm typecheck` | Type-check all packages |
 | `pnpm lint` | Lint the web app |
+| `pnpm test` | Run all tests once |
+| `pnpm test:watch` | Re-run tests as files change |
 | `pnpm --filter web build` | Build the web app |
+
+## Testing
+
+Tests use Vitest and don't need Ollama, because model and network calls are mocked.
+
+| Area | What is covered |
+|---|---|
+| Ollama client | Split chunks and stream failures |
+| API route | Validation, stream events and cancellation |
+| React stream parser | Split events and error responses |
+| Incident form | Validation, streaming, Stop and cleanup (React Testing Library) |
 
 ## Configuration
 
@@ -120,7 +133,8 @@ Closing the connection cancels the model request. A model request times out afte
 ```text
 apps/
   api/src/
-    server.ts
+    app.ts                        Express app and error handling
+    server.ts                     Starts the server
     modules/ai/ollama.ts          Ollama client and system prompt
     modules/incidents/router.ts   Validation and responses
   web/src/
@@ -137,7 +151,7 @@ This is a learning project for local use.
 
 - Model output is shown as plain text, so Markdown symbols are visible.
 - There is no authentication, rate limiting or concurrency control.
-- There are no automated tests.
+- There are no end-to-end tests or CI pipeline.
 
 Do not submit passwords, tokens or customer data, and do not expose the app to the internet.
 
@@ -145,6 +159,7 @@ Do not submit passwords, tokens or customer data, and do not expose the app to t
 
 - [x] Incident form connected to a local model
 - [x] Token streaming and a Stop button
+- [x] Unit and component tests
 - [ ] Follow-up questions, export and feedback
 - [ ] Runbook search with citations
 - [ ] Authentication, history, limits and observability

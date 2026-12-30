@@ -8,14 +8,9 @@ export const analyzeIncidentRequestSchema = z.object({
   environment: z.enum(environments, "Invalid environment"),
 });
 
-export const analyzeIncidentResponseSchema = z.object({
-  analysis: z.string(),
-});
-
 export const apiErrorSchema = z.object({
   error: z.string(),
 });
 
 export type AnalyzeIncidentRequest = z.infer<typeof analyzeIncidentRequestSchema>;
-export type AnalyzeIncidentResponse = z.infer<typeof analyzeIncidentResponseSchema>;
 export type ApiError = z.infer<typeof apiErrorSchema>;
