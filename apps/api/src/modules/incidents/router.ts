@@ -1,24 +1,8 @@
-import {analyzeIncidentRequestSchema, type AnalyzeIncidentResponse, type StreamEvent} from "@incident-assistant/contracts";
+import {analyzeIncidentRequestSchema, type StreamEvent} from "@incident-assistant/contracts";
 import {Router, type Response} from "express";
-import {analyzeIncidentWithOllama, streamIncidentAnalysis} from "../ai/ollama.ts";
+import {streamIncidentAnalysis} from "../ai/ollama.ts";
 
 const incidentsRouter = Router();
-
-incidentsRouter.post("/analyze", async (req, res) => {
-  const parsed = analyzeIncidentRequestSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({error: parsed.error.issues[0].message});
-    return;
-  }
-  const incident = parsed.data;
-  try {
-    const analysis = await analyzeIncidentWithOllama(incident);
-    res.json({analysis} satisfies AnalyzeIncidentResponse);
-  } catch (error) {
-    console.error("Analysis failed:", error); // Log the error for debugging purposes
-    res.status(502).json({error: "Could not get an answer from the model"});
-  }
-});
 
 // why we need this helper function: it formats and sends a stream event to the client in the correct SSE format
 const sendEvent = (res: Response, event: StreamEvent) => {
