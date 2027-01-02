@@ -163,3 +163,5 @@ Do not submit passwords, tokens or customer data, and do not expose the app to t
 - [x] Follow-up questions, export and feedback
 - [ ] Runbook search with citations
 - [ ] Authentication, history, limits and observability
+
+<video controls src="Screen Recording 2027-01-02 at 12.54.49 PM.mov" title="Title"></video>
