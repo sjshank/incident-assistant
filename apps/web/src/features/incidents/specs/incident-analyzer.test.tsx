@@ -2,11 +2,11 @@ import {MantineProvider} from "@mantine/core";
 import {render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {theme} from "../../theme";
-import {streamAnalyzeIncident} from "./api";
-import {IncidentAnalyzer} from "./incidentAnalyzer";
+import {theme} from "../../../theme";
+import {streamAnalyzeIncident} from "../api";
+import {IncidentAnalyzer} from "../incident-analyzer";
 
-vi.mock("./api", () => ({streamAnalyzeIncident: vi.fn()}));
+vi.mock("../api", () => ({streamAnalyzeIncident: vi.fn()}));
 
 const stream = vi.mocked(streamAnalyzeIncident);
 

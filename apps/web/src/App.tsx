@@ -1,6 +1,6 @@
 import {Container, Stack, Title, useMantineTheme, Text, Badge} from "@mantine/core";
 import {useEffect, useState} from "react";
-import {IncidentAnalyzer} from "./features/incidents/incidentAnalyzer";
+import {IncidentAnalyzer} from "./features/incidents/incident-analyzer";
 
 type ApiStatus = "online" | "offline" | "checking";
 

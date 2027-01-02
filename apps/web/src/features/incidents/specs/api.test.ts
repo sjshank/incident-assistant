@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {streamAnalyzeIncident} from "./api";
+import {streamAnalyzeIncident} from "../api";
 
 const incident = {serviceName: "payment-api", environment: "local" as const, description: "connect ECONNREFUSED 127.0.0.1:5432"};
 
@@ -24,11 +24,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("streamAnalyzeIncident", () => {
   it("delivers deltas from events split across network chunks", async () => {
-    const response = streamResponse([
-      'data: {"type":"status","message":"Starting"}\n\ndata: {"type":"del',
-      'ta","text":"Hello"}\n',
-      '\ndata: {"type":"delta","text":" world"}\n\ndata: {"type":"done"}\n\n',
-    ]);
+    const response = streamResponse(['data: {"type":"status","message":"Starting"}\n\ndata: {"type":"del', 'ta","text":"Hello"}\n', '\ndata: {"type":"delta","text":" world"}\n\ndata: {"type":"done"}\n\n']);
 
     expect(await run(response)).toEqual(["Hello", " world"]);
   });

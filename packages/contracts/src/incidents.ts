@@ -12,5 +12,19 @@ export const apiErrorSchema = z.object({
   error: z.string(),
 });
 
+export const conversationMessageSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().trim().min(1, "Content must not be empty").max(3000, "Content must be at most 3000 characters long"),
+});
+
+export const followUpRequestSchema = z.object({
+  incident: analyzeIncidentRequestSchema,
+  history: z.array(conversationMessageSchema).max(6),
+  question: z.string().trim().min(1, "Enter a follow-up question").max(2000, "Question must be at most 2000 characters long"),
+});
+
+export type FollowUpRequest = z.infer<typeof followUpRequestSchema>;
+export type ConversationMessage = z.infer<typeof conversationMessageSchema>;
+
 export type AnalyzeIncidentRequest = z.infer<typeof analyzeIncidentRequestSchema>;
 export type ApiError = z.infer<typeof apiErrorSchema>;
