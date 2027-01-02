@@ -55,7 +55,7 @@ describe("IncidentAnalyzer", () => {
 
     expect(await screen.findByText("Hello world")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Analysis complete.");
-    expect(screen.queryByRole("button", {name: "Stop"})).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", {name: "Stop Analysis"})).not.toBeInTheDocument();
   });
 
   it("keeps the partial answer when stopped, without showing an error", async () => {
@@ -63,7 +63,7 @@ describe("IncidentAnalyzer", () => {
     renderAnalyzer();
     const user = await submitIncident();
 
-    await user.click(await screen.findByRole("button", {name: "Stop"}));
+    await user.click(await screen.findByRole("button", {name: "Stop Analysis"}));
 
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Stopped. The answer is incomplete."));
     expect(screen.getByText("Partial answer")).toBeInTheDocument();
