@@ -3,6 +3,10 @@ import {streamIncidentAnalysis} from "./ollama.ts";
 
 const incident = {serviceName: "payment-api", environment: "local" as const, description: "connect ECONNREFUSED 127.0.0.1:5432"};
 
+vi.mock("../runbooks/search-runbooks.ts", () => ({
+  searchRunbooks: vi.fn().mockResolvedValue([]),
+}));
+
 // Each string arrives as a separate network chunk
 const mockOllama = (chunks: string[], status = 200) => {
   const body = new ReadableStream({
@@ -16,7 +20,7 @@ const mockOllama = (chunks: string[], status = 200) => {
 
 const collect = async () => {
   const parts: string[] = [];
-  for await (const part of streamIncidentAnalysis(incident, new AbortController().signal)) {
+  for await (const part of await streamIncidentAnalysis(incident, new AbortController().signal)) {
     parts.push(part);
   }
   return parts;

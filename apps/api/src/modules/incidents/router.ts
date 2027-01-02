@@ -32,7 +32,9 @@ incidentsRouter.post("/stream-analyze", async (req, res) => {
   sendEvent(res, {type: "status", message: "Starting analysis..."});
   try {
     // what we are doing here is initiating the streaming analysis with the incident data and the abort signal
-    const analysisStream = await streamIncidentAnalysis(incident, controller.signal);
+    const analysisStream = await streamIncidentAnalysis(incident, controller.signal, (sources) => {
+      return sendEvent(res, {type: "sources", sources});
+    });
     // we are now iterating over the chunks of the analysis stream and sending them to the client as SSE events
     for await (const chunk of analysisStream) {
       sendEvent(res, {type: "delta", text: chunk});

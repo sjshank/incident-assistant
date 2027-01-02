@@ -89,4 +89,25 @@ describe("IncidentAnalyzer", () => {
 
     expect(stream.mock.calls[0][2].aborted).toBe(true);
   });
+
+  it("shows retrieved runbook sources with the analysis", async () => {
+    stream.mockImplementation(async (_incident, onDelta, _signal, onSources) => {
+      onSources?.([
+        {
+          number: 1,
+          sourcePath: "runbooks/postgresql_connection_refused_runbook.md",
+          title: "Runbook: PostgreSQL Connection Refused",
+          section: "Root Cause Investigation",
+        },
+      ]);
+      onDelta("Check the PostgreSQL service. [1]");
+    });
+
+    renderAnalyzer();
+    await submitIncident();
+
+    expect(await screen.findByText("Retrieved runbook sources")).toBeInTheDocument();
+    expect(screen.getByText("[1] Runbook: PostgreSQL Connection Refused")).toBeInTheDocument();
+    expect(screen.getByText(/Root Cause Investigation/)).toBeInTheDocument();
+  });
 });

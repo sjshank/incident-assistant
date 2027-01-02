@@ -1,5 +1,12 @@
 import z from "zod";
 
+const runbookSourceSchema = z.object({
+  sourcePath: z.string(),
+  title: z.string(),
+  section: z.string().nullable(),
+  number: z.number().int().positive(),
+});
+
 // what does it mean ?
 // This schema represents different types of streaming events that can occur.
 // "status" events carry a message.
@@ -22,6 +29,10 @@ export const streamEventSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("error"),
     error: z.string(),
+  }),
+  z.object({
+    type: z.literal("sources"),
+    sources: z.array(runbookSourceSchema),
   }),
 ]);
 

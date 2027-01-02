@@ -1,0 +1,31 @@
+services:
+  db:
+    # What is pgvector? pgvector is an open-source PostgreSQL extension that adds vector data types and functions to PostgreSQL. It allows you to store and query high-dimensional vectors, which are commonly used in machine learning and AI applications for tasks such as similarity search, recommendation systems, and natural language processing. By using pgvector, you can efficiently manage and analyze vector data directly within your PostgreSQL database.
+    image: pgvector/pgvector:pg16
+    container_name: incident_app_container
+    environment:
+      POSTGRES_USER: incident_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: incident_assistant
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # why pgdata ? why not db_data ? pgdata is a common convention used in Docker Compose files to specify the volume name for PostgreSQL data storage. It helps to clearly indicate that this volume is specifically for PostgreSQL data, making it easier to understand and manage. Using a descriptive name like pgdata can also help avoid confusion with other volumes that might be used for different purposes in the same project.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incident_app -d incident_assistant"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  adminer:
+    image: adminer:latest
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
