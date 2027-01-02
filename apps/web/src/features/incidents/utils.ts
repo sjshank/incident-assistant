@@ -1,6 +1,8 @@
-import {apiErrorSchema, streamEventSchema, type AnalyzeIncidentRequest, type FollowUpRequest} from "@incident-assistant/contracts";
+import {apiErrorSchema, streamEventSchema, type AnalyzeIncidentRequest, type FollowUpRequest, type StreamEvent} from "@incident-assistant/contracts";
 
-export const streamRequest = async (endpoint: string, requestParam: AnalyzeIncidentRequest | FollowUpRequest, onDelta: (text: string) => void, signal: AbortSignal) => {
+export type RunbookSources = Extract<StreamEvent, {type: "sources"}>["sources"];
+
+export const streamRequest = async (endpoint: string, requestParam: AnalyzeIncidentRequest | FollowUpRequest, onDelta: (text: string) => void, signal: AbortSignal, onSources?: (sources: RunbookSources) => void) => {
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
@@ -30,6 +32,7 @@ export const streamRequest = async (endpoint: string, requestParam: AnalyzeIncid
       if (!message.startsWith("data: ")) continue;
       const event = streamEventSchema.parse(JSON.parse(message.slice("data: ".length)));
       if (event.type === "delta") onDelta(event.text);
+      if (event.type === "sources") onSources?.(event.sources);
       if (event.type === "error") throw new Error(event.error);
       if (event.type === "done") return;
     }

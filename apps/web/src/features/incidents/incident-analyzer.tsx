@@ -7,6 +7,7 @@ import {streamAnalyzeIncident, streamIncidentFollowUp} from "./api";
 import {MarkdownAnswer} from "./markdown-answer";
 import {AnalysisActions} from "./analysis-actions";
 import {buildReport, reportFileName} from "./report";
+import type {RunbookSources} from "./utils";
 
 type AnalysisStatus = "idle" | "waiting" | "generating" | "done" | "stopped" | "failed";
 const statusMessages: Record<AnalysisStatus, string> = {
@@ -26,6 +27,7 @@ export const IncidentAnalyzer = () => {
   const [showFollowUp, setFollowUp] = useState<boolean>(false);
   const [conversationMessages, setConversationMessages] = useState<ConversationMessage[]>([]);
   const [followUpAnswer, setFollowUpAnswer] = useState<string | null>(null);
+  const [runbookSources, setRunbookSources] = useState<RunbookSources>([]);
   // what pick does is it creates a new schema that only includes the question field from the followUpRequestSchema
   const followUpFormSchema = followUpRequestSchema.pick({question: true});
   const controllerRef = useRef<AbortController | null>(null);
@@ -64,6 +66,7 @@ export const IncidentAnalyzer = () => {
   }, []);
 
   const submitHandler = async (values: AnalyzeIncidentRequest) => {
+    setRunbookSources([]); // Reset the runbook sources before starting a new analysis
     setConversationMessages([]); // Reset the conversation messages before starting a new analysis
     setFollowUpAnswer(""); // Reset the follow-up answer before starting a new analysis
     setFollowUp(false); // Hide the follow-up section when starting a new analysis
@@ -83,6 +86,9 @@ export const IncidentAnalyzer = () => {
           setAnalysisResult((prev) => (prev ?? "") + delta);
         },
         controller.signal,
+        (sources: RunbookSources) => {
+          setRunbookSources(sources);
+        },
       );
       // what we are doing here is if the complete answer is not empty, we are adding it to the conversation messages as an assistant message
       // why we used assistant role is because the assistant is the one who is generating the answer to the incident analysis
@@ -199,6 +205,21 @@ export const IncidentAnalyzer = () => {
             Analysis
           </Title>
           <MarkdownAnswer content={analysisResult} />
+          {runbookSources.length > 0 && (
+            <Stack mt="md">
+              <Text fw={600}>Retrieved runbook sources</Text>
+              {runbookSources.map((source) => (
+                <Paper key={source.number} withBorder p="sm">
+                  <Text fw={600}>
+                    [{source.number}] {source.title}
+                  </Text>
+                  <Text size="sm" c="dimmed">
+                    {source.section ?? "Overview"} · {source.sourcePath}
+                  </Text>
+                </Paper>
+              ))}
+            </Stack>
+          )}
           {report && !isSubmitting && (
             // Show analysis actions (copy and download) only when the report exists and analysis is not in progress
             <AnalysisActions
